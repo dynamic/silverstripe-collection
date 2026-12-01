@@ -76,8 +76,11 @@ class CollectionExtension extends Extension
 
         // check if the sort has an order (ASC or DESC)
         // prevents query errors when sorting on relations with an order ('Location.Title DESC')
-        // no order
-        if (strpos($sort, ' ') === false) {
+        if (!$sort) {
+            // no sort requested and no default_sort configured
+            $collection = $context->getResults($searchCriteria);
+        } elseif (strpos($sort, ' ') === false) {
+            // no order
             $collection = $context->getResults($searchCriteria)->sort($sort);
             // order is given
         } else {
