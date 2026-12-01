@@ -2,17 +2,17 @@
 
 namespace Dynamic\Collection;
 
-use League\Flysystem\Exception;
+use Exception;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Extension;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormAction;
-use SilverStripe\ORM\ArrayList;
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\ORM\DataList;
-use SilverStripe\ORM\GroupedList;
-use SilverStripe\ORM\PaginatedList;
+use SilverStripe\Model\List\GroupedList;
+use SilverStripe\Model\List\PaginatedList;
 
 /**
  * Class \Dynamic\Collection\CollectionExtension
@@ -44,7 +44,7 @@ class CollectionExtension extends Extension
     public function getCollection()
     {
         if (!$this->collection) {
-            $this->setCollection($this->owner->request);
+            $this->setCollection($this->owner->getRequest());
         }
         return $this->collection;
     }
@@ -53,10 +53,10 @@ class CollectionExtension extends Extension
      * @param HTTPRequest|null $request
      * @return $this
      */
-    public function setCollection(HTTPRequest $request = null)
+    public function setCollection(?HTTPRequest $request = null)
     {
         if ($request === null) {
-            $request = $this->owner->request;
+            $request = $this->owner->getRequest();
         }
         $searchCriteria = $request->requestVars();
 
@@ -144,7 +144,7 @@ class CollectionExtension extends Extension
      */
     public function getCollectionSize()
     {
-        if ($object = $this->owner->config()->page_size) {
+        if ($object = $this->owner->config()->get('page_size')) {
             return (int) $object;
         }
 
@@ -155,14 +155,14 @@ class CollectionExtension extends Extension
      * @param HTTPRequest|null $request
      * @return mixed
      */
-    public function PaginatedList(HTTPRequest $request = null)
+    public function PaginatedList(?HTTPRequest $request = null)
     {
         if ($request === null) {
-            $request = $this->owner->request;
+            $request = $this->owner->getRequest();
         }
         $start = ($request->getVar('start')) ? (int) $request->getVar('start') : 0;
 
-        $records = PaginatedList::create($this->getCollection(), $this->owner->request);
+        $records = PaginatedList::create($this->getCollection(), $request);
         $records->setPageStart($start);
         $records->setPageLength($this->getCollectionSize());
 
@@ -192,7 +192,7 @@ class CollectionExtension extends Extension
     {
         $object = $this->getCollectionObject();
         /** @var HTTPRequest $request */
-        $request = ($this->owner->request) ? $this->owner->request : $this->owner->parentController->getRequest();
+        $request = $this->owner->getRequest() ?: $this->owner->parentController->getRequest();
         $sort = ($request->getVar('Sort')) ? (string) $request->getVar('Sort') : $object->config()->get('default_sort');
 
         $context = ($object->hasMethod('getCustomSearchContext'))

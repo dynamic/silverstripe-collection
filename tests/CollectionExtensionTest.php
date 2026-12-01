@@ -9,8 +9,8 @@ use Dynamic\Collection\Test\TestOnly\TestCollectionObject;
 use SilverStripe\Dev\FunctionalTest;
 use SilverStripe\Forms\Form;
 use SilverStripe\ORM\DataList;
-use SilverStripe\ORM\GroupedList;
-use SilverStripe\ORM\PaginatedList;
+use SilverStripe\Model\List\GroupedList;
+use SilverStripe\Model\List\PaginatedList;
 
 class CollectionExtensionTest extends FunctionalTest
 {
